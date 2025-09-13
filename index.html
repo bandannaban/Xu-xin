@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم انتشار نظر جهانی</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        header {
+            background: #4a00e0;
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+            position: relative;
+        }
+        
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .header-icon {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 32px;
+            opacity: 0.8;
+        }
+        
+        .comment-form {
+            padding: 25px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #4a00e0;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 0, 224, 0.1);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: #4a00e0;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            background: #3a00c0;
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn i {
+            margin-left: 8px;
+        }
+        
+        .comments-container {
+            padding: 25px;
+        }
+        
+        .comments-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #4a00e0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .comments-title i {
+            margin-left: 10px;
+        }
+        
+        .comment {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #8a2be2;
+            transition: transform 0.3s;
+        }
+        
+        .comment:hover {
+            transform: translateY(-3px);
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .comment-name {
+            font-weight: 700;
+            color: #4a00e0;
+            font-size: 18px;
+        }
+        
+        .comment-date {
+            color: #777;
+            font-size: 14px;
+        }
+        
+        .comment-content {
+            color: #555;
+            line-height: 1.7;
+            font-size: 16px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .empty-comments {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+        
+        .empty-comments i {
+            font-size: 64px;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+        
+        .setup-info {
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-right: 5px solid #ffc107;
+        }
+        
+        .setup-info h3 {
+            color: #ff9800;
+            margin-bottom: 15px;
+        }
+        
+        .setup-info ol {
+            padding-right: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .setup-info li {
+            margin-bottom: 10px;
+        }
+        
+        .setup-info code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            header h1 {
+                font-size: 24px;
+            }
+            
+            .comment-form, .comments-container {
+                padding: 20px;
+            }
+            
+            .comment-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .comment-date {
+                margin-top: 5px;
+            }
+        }
+</style>
+  </head>
+  <body>
+    <div class="container">
+	  <header>
+		<i class="fas fa-comments header-icon"></i>
+		<h1>سیستم انتشار نظر جهانی</h1>
+		<p>نظرات خود را با جهان به اشتراک بگذارید</p>
+	  </header>
+
+	  <div class="setup-info">
+		<h3><i class="fas fa-info-circle"></i> راهنمای راه‌اندازی</h3>
+		<ol>
+		  <li>برای استفاده از این سیستم، نیاز به ایجاد Bin در سایت jsonbin.io دارید</li>
+		  <li>پس از ساخت حساب کاربری، یک Bin جدید ایجاد کنید</li>
+		  <li>ساختار داده‌ها باید به صورت زیر باشد: <code>{"comments": []}</code></li>
+		  <li>مقادیر Bin ID و API Key خود را در کد جایگذاری کرده‌ام</li>
+		  <li>سیستم آماده استفاده است!</li>
+		</ol>
+		<p>برای اطلاعات بیشتر به <a href="https://jsonbin.io/" target="_blank">سایت jsonbin.io</a> مراجعه کنید.</p>
+	  </div>
+
+	  <div class="comment-form">
+		<div id="error-message" class="error"></div>
+		<div id="success-message" class="success"></div>
+
+		<div class="form-group">
+		  <label for="name">نام شما:</label>
+		  <input type="text" id="name" class="form-control" placeholder="نام خود را وارد کنید">
+		</div>
+
+		<div class="form-group">
+		  <label for="comment">نظر شما:</label>
+		  <textarea id="comment" class="form-control" placeholder="نظر خود را اینجا بنویسید..."></textarea>
+		</div>
+
+		<button id="submit-btn" class="btn">
+		  <i class="fas fa-paper-plane"></i> ارسال نظر
+		</button>
+	  </div>
+
+	  <div class="comments-container">
+		<h2 class="comments-title">
+		  <i class="fas fa-comment-dots"></i> نظرات کاربران
+		</h2>
+		<div id="comments-list">
+		  <div class="loading">
+			<i class="fas fa-spinner fa-spin"></i> در حال بارگذاری نظرات...
+		  </div>
+		</div>
+	  </div>
+    </div>
+
+    <footer>
+	  <p>ساخته شده با ❤️ | استفاده از سرویس JSONBin.io</p>
+    </footer>
+
+<script>
+        // تنظیمات JSONBin.io
+        const binId = '68c5a875d0ea881f407cdd19';
+        const apiKey = '$2a$10$jUKUdQZqlZLXX8AENkYDB.YzPyVgSCzZTQILS1oS4jdfpinhIzvya';
+        const apiUrl = `https://api.jsonbin.io/v3/b/${binId}`;
+        
+        // المنت های DOM
+        const nameInput = document.getElementById('name');
+        const commentInput = document.getElementById('comment');
+        const submitBtn = document.getElementById('submit-btn');
+        const commentsList = document.getElementById('comments-list');
+        const errorMessage = document.getElementById('error-message');
+        const successMessage = document.getElementById('success-message');
+        
+        // رویداد کلیک برای دکمه ارسال
+        submitBtn.addEventListener('click', async () => {
+            const name = nameInput.value.trim();
+            const commentText = commentInput.value.trim();
+            
+            // اعتبارسنجی
+            if (!name || !commentText) {
+                showError('لطفاً نام و نظر خود را وارد کنید.');
+                return;
+            }
+            
+            if (name.length < 2) {
+                showError('نام باید حداقل ۲ حرف باشد.');
+                return;
+            }
+            
+            if (commentText.length < 10) {
+                showError('نظر باید حداقل ۱۰ حرف باشد.');
+                return;
+            }
+            
+            try {
+                // غیرفعال کردن دکمه جهت جلوگیری از ارسال های تکراری
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ارسال...';
+                
+                // دریافت نظرات موجود
+                const response = await fetch(apiUrl, {
+                    headers: {
+                        'X-Master-Key': apiKey
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('خطا در دریافت داده‌ها از سرور');
+                }
+                
+                const data = await response.json();
+                const comments = data.record?.comments || [];
+                
+                // افزودن نظر جدید
+                const newComment = {
+                    id: Date.now(),
+                    name,
+                    comment: commentText,
+                    timestamp: new Date().toISOString()
+                };
+                
+                comments.unshift(newComment);
+                
+                // به‌روزرسانی Bin
+                const updateResponse = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': apiKey
+                    },
+                    body: JSON.stringify({ comments })
+                });
+                
+                if (!updateResponse.ok) {
+                    throw new Error('خطا در ارسال نظر به سرور');
+                }
+                
+                // پاک کردن فرم و نمایش پیام موفقیت
+                nameInput.value = '';
+                commentInput.value = '';
+                errorMessage.style.display = 'none';
+                showSuccess('نظر شما با موفقیت ثبت شد!');
+                
+                // نمایش نظرات
+                displayComments(comments);
+                
+            } catch (error) {
+                showError('خطا در ارسال نظر: ' + error.message);
+            } finally {
+                // فعال کردن دکمه
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> ارسال نظر';
+            }
+        });
+        
+        // تابع برای نمایش خطا
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+            
+            // مخفی کردن خودکار پیام خطا پس از ۵ ثانیه
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // تابع برای نمایش موفقیت
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+            
+            // مخفی کردن خودکار پیام موفقیت پس از ۵ ثانیه
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // تابع برای نمایش نظرات
+        function displayComments(comments) {
+            if (comments.length === 0) {
+                commentsList.innerHTML = `
+                    <div class="empty-comments">
+                        <i class="far fa-comments"></i>
+                        <p>هنوز نظری ارسال نشده است. اولین نفری باشید که نظر می‌دهد!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            commentsList.innerHTML = comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-header">
+                        <span class="comment-name">${escapeHtml(comment.name)}</span>
+                        <span class="comment-date">${formatDate(comment.timestamp)}</span>
+                    </div>
+                    <p class="comment-content">${escapeHtml(comment.comment)}</p>
+                </div>
+            `).join('');
+        }
+        
+        // تابع برای ایمن‌سازی HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // تابع برای فرمت تاریخ
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('fa-IR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(date);
+        }
+        
+        // بارگذاری اولیه نظرات
+        async function loadComments() {
+            try {
+                const response = await fetch(apiUrl, {
+                    headers: {
+                        'X-Master-Key': apiKey
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('خطا در دریافت نظرات');
+                }
+                
+                const data = await response.json();
+                const comments = data.record?.comments || [];
+                displayComments(comments);
+                
+            } catch (error) {
+                commentsList.innerHTML = `
+                    <div class="error">
+                        خطا در بارگذاری نظرات: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // بارگذاری نظرات هنگام شروع
+        loadComments();
+</script>
+  </body>
+</html>
